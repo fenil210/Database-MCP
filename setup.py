@@ -13,11 +13,11 @@ setup(
     name="db-mcp",
     version="0.1.0",
     author="DB-MCP Contributors",
-    author_email="",
+    author_email="fenilramoliya2103@gmail.com",
     description="Universal MCP server for connecting Claude to SQL databases",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/yourusername/db-mcp",
+    url="https://github.com/fenil210/Database-MCP",
     packages=find_packages(where="src"),
     package_dir={"": "src"},
     classifiers=[
