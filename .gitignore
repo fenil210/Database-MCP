@@ -1,0 +1,103 @@
+# ============================
+# Python & Virtual Environment
+# ============================
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment folders
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Distribution / packaging
+build/
+dist/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ============================
+# Configuration & Secrets
+# ============================
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local config files
+config.json
+config_local.*
+secrets.*
+*.pem
+*.key
+*.crt
+
+# ============================
+# IDE / Editor junk
+# ============================
+
+# VS Code
+.vscode/
+.code-workspace
+
+# PyCharm / IntelliJ
+.idea/
+
+# Others
+*.swp
+*.swo
+*.bak
+.DS_Store
+Thumbs.db
+
+# ============================
+# Logs & Caches
+# ============================
+
+# Log files
+*.log
+logs/
+*.out
+
+# Coverage / test reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+coverage.xml
+*.cover
+*.py,cover
+.cache
+.pytest_cache/
+nosetests.xml
+
+# ============================
+# Jupyter / Notebook
+# ============================
+
+.ipynb_checkpoints
+
+# ============================
+# Temporary / Misc
+# ============================
+
+tmp/
+temp/
