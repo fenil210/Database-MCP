@@ -6,6 +6,7 @@ Handles MCP protocol communication and routes tool calls to database operations.
 import asyncio
 import argparse
 import sys
+import json
 from pathlib import Path
 from typing import Any
 
@@ -160,19 +161,111 @@ class DBMCPServer:
                 print("\nServer shutdown complete")
 
 
+def generate_example_config():
+    """Generate an example config.json file."""
+    example_config = {
+        "databases": {
+            "my_postgres_db": {
+                "type": "postgresql",
+                "host": "localhost",
+                "port": 5432,
+                "database": "mydb",
+                "username": "user",
+                "password": "password",
+                "read_only": True,
+                "pool_size": 5,
+                "max_overflow": 2
+            },
+            "my_mysql_db": {
+                "type": "mysql",
+                "host": "localhost",
+                "port": 3306,
+                "database": "mydb",
+                "username": "root",
+                "password": "root",
+                "read_only": True,
+                "pool_size": 5
+            },
+            "my_sqlite_db": {
+                "type": "sqlite",
+                "path": "./database.db",
+                "read_only": False
+            }
+        }
+    }
+    
+    config_path = Path("config.json")
+    
+    if config_path.exists():
+        print(f"Error: config.json already exists!")
+        print(f"Please delete it first or use a different name.")
+        return 1
+    
+    with open(config_path, 'w') as f:
+        json.dump(example_config, f, indent=2)
+    
+    print("\n" + "="*60)
+    print("SUCCESS: config.json created!")
+    print("="*60)
+    print("\nGenerated example configuration file with 3 databases:")
+    print("  - my_postgres_db (PostgreSQL)")
+    print("  - my_mysql_db (MySQL)")
+    print("  - my_sqlite_db (SQLite)")
+    print("\nNext steps:")
+    print("1. Edit config.json with your actual database details")
+    print("2. Remove database entries you don't need")
+    print("3. Install required database drivers:")
+    print("   - PostgreSQL: pip install psycopg2-binary")
+    print("   - MySQL: pip install mysql-connector-python")
+    print("   - SQL Server: pip install pyodbc")
+    print("4. Run: db-mcp --config config.json")
+    print("\nFor environment variables (recommended for passwords):")
+    print("  - Use $VAR_NAME in config.json")
+    print("  - Set in .env file or system environment")
+    print("="*60 + "\n")
+    
+    return 0
+
+
 def main():
     """Main entry point for the server."""
     parser = argparse.ArgumentParser(
-        description="DB-MCP: Database Model Context Protocol Server"
+        description="DB-MCP: Database Model Context Protocol Server",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  # Generate example config file
+  db-mcp --init
+  
+  # Run server with config file
+  db-mcp --config config.json
+  
+  # Run with custom config location
+  db-mcp --config /path/to/my-config.json
+
+For more information, visit: https://github.com/fenil210/Database-MCP
+        """
     )
     parser.add_argument(
         "--config",
         type=str,
-        required=True,
         help="Path to configuration JSON file"
+    )
+    parser.add_argument(
+        "--init",
+        action="store_true",
+        help="Generate example config.json file"
     )
     
     args = parser.parse_args()
+    
+    # Handle --init command
+    if args.init:
+        sys.exit(generate_example_config())
+    
+    # Require --config if not --init
+    if not args.config:
+        parser.error("--config is required (or use --init to generate example config)")
     
     try:
         server = DBMCPServer(args.config)

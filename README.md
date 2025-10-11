@@ -1,9 +1,28 @@
-
 # DB-MCP: Universal Database MCP Server
 
 **Connect AI agents to any SQL database** using the Model Context Protocol (MCP).
 
 DB-MCP is a Python-based MCP server that lets AI agents query, analyze, and interact with your databases through natural language. Supports PostgreSQL, MySQL, SQL Server, and SQLite.
+
+---
+
+## Installation
+
+### Quick Start (Recommended)
+
+```bash
+# Install from PyPI
+pip install db-mcp
+
+# Generate example configuration
+db-mcp --init
+
+# Edit config.json with your database details
+# Then run the server
+db-mcp --config config.json
+```
+
+That's it! Now configure your AI agent to connect to the server (see below).
 
 ---
 
@@ -34,7 +53,6 @@ graph LR
 * **DB-MCP Server** : Universal database adapter with security controls
 * **SQLAlchemy** : Database abstraction layer for multiple database types
 * **Configuration** : JSON config + environment variables for credentials
-
 ---
 
 ## Query Flow Diagram
@@ -70,7 +88,6 @@ sequenceDiagram
 4. Connection pooling manages database access
 5. Results returned and formatted
 6. Agent presents results to user
-
 ---
 
 ## Features
@@ -79,45 +96,44 @@ sequenceDiagram
 * **Secure by Default** : Read-only mode, query validation, connection pooling
 * **Easy Setup** : Simple JSON configuration, works with any MCP-compatible agent
 * **5 Powerful Tools** : Query execution, schema inspection, explain plans, and more
-* **PyPI Ready** : Installable package for easy distribution
+* **PyPI Ready** : Installable via pip for easy distribution
 
 ---
 
-## Quick Start
+## Complete Setup Guide
 
-### 1. Install Dependencies
+### Step 1: Install DB-MCP
 
 ```bash
-# Clone or create the project directory
-mkdir db-mcp
-cd db-mcp
+pip install db-mcp
+```
 
-# Create virtual environment
-python -m venv venv
+### Step 2: Install Database Drivers
 
-# Activate virtual environment
-# Windows:
-venv\Scripts\activate
-# Mac/Linux:
-source venv/bin/activate
+Install the drivers you need for your database(s):
 
-# Install base requirements
-pip install -r requirements.txt
-
-# Install database drivers you need:
-# For PostgreSQL:
+```bash
+# For PostgreSQL
 pip install psycopg2-binary
 
-# For MySQL:
+# For MySQL
 pip install mysql-connector-python
 
-# For SQL Server (Windows only):
+# For SQL Server (Windows only)
 pip install pyodbc
 ```
 
-### 2. Create Configuration
+**Note:** SQLite support is built-in, no additional driver needed.
 
-Copy `config.example.json` to `config.json` and edit with your database details:
+### Step 3: Create Configuration
+
+Generate an example config file:
+
+```bash
+db-mcp --init
+```
+
+This creates a `config.json` file with examples for all database types. Edit it with your actual database details:
 
 ```json
 {
@@ -137,11 +153,14 @@ Copy `config.example.json` to `config.json` and edit with your database details:
 
 **Supported database types:** `postgresql`, `mysql`, `sqlite`, `mssql`
 
-### 3. Test Locally
+**Important:** Remove database entries you don't need from config.json
+
+### Step 4: Test the Server
+
+Run the server to make sure it connects:
 
 ```bash
-# Run the server
-python src/db_mcp/server.py --config config.json
+db-mcp --config config.json
 ```
 
 You should see:
@@ -150,48 +169,67 @@ You should see:
 ==================================================
 DB-MCP Server Starting...
 ==================================================
-[OK] Loaded 1 database(s): my_database
-[OK] Connected to database 'my_database' (postgresql)
-[OK] Server ready and listening for connections
+Loaded 1 database(s): my_database
+Connected to database 'my_database' (postgresql)
+Server ready and listening for connections
 ==================================================
 ```
 
-### 4. Connect Your AI Agent
+Press `Ctrl+C` to stop the test.
+
+### Step 5: Connect Your AI Agent
 
 #### For Claude Desktop
 
-Edit agent config file:
+Edit your Claude Desktop config file:
 
 **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
 **Mac:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+**Linux:** `~/.config/Claude/claude_desktop_config.json`
 
 Add this configuration:
+
+**Windows:**
 
 ```json
 {
   "mcpServers": {
     "database": {
-      "command": "python",
+      "command": "db-mcp",
       "args": [
-        "D:\\path\\to\\db-mcp\\src\\db_mcp\\server.py",
         "--config",
-        "D:\\path\\to\\db-mcp\\config.json"
-      ],
-      "cwd": "D:\\path\\to\\db-mcp"
+        "C:\\path\\to\\your\\config.json"
+      ]
     }
   }
 }
 ```
 
-**Important:** Use absolute paths with proper escaping for your OS.
+**Mac/Linux:**
+
+```json
+{
+  "mcpServers": {
+    "database": {
+      "command": "db-mcp",
+      "args": [
+        "--config",
+        "/path/to/your/config.json"
+      ]
+    }
+  }
+}
+```
+
+**Important:** Use absolute paths for config.json location.
 
 #### For Other MCP-Compatible Agents
 
 Configure according to your agent's MCP server setup instructions. The server communicates via standard MCP protocol over stdio.
 
-### 5. Restart Your Agent
+### Step 6: Restart Your AI Agent
 
-Restart your AI agent completely to load the MCP server.
+Completely restart your AI agent to load the MCP server.
 
 ---
 
@@ -249,7 +287,7 @@ Your agent will automatically use the appropriate tools to query your database.
 
 ### Using Environment Variables
 
-You can reference environment variables in your config:
+You can reference environment variables in your config (recommended for passwords):
 
 ```json
 {
@@ -262,6 +300,13 @@ You can reference environment variables in your config:
     }
   }
 }
+```
+
+Create a `.env` file:
+
+```
+DB_USER=myuser
+DB_PASSWORD=mysecurepassword
 ```
 
 ---
@@ -335,6 +380,15 @@ GRANT SELECT ON mydb.* TO 'readonly_user'@'localhost';
 
 ## Enabling Write Access
 
+⚠️ **WARNING:** Write access allows your AI agent to modify data!
+
+To allow INSERT, UPDATE, DELETE operations:
+
+1. **BACKUP YOUR DATABASE FIRST**
+2. Change `"read_only": false` in config.json
+3. Ensure database user has write permissions
+4. Restart your agent
+5. Test thoroughly with non-critical data
 To allow INSERT, UPDATE, DELETE operations:
 
 1. Change `"read_only": false` in config.json
@@ -374,59 +428,6 @@ python src/db_mcp/server.py --config test_config.json
 ```
 
 ---
-
-## Publishing to PyPI
-
-```bash
-# Install build tools
-pip install build twine
-
-# Build package
-python -m build
-
-# Upload to PyPI
-twine upload dist/*
-```
-
-Then users can install with:
-
-```bash
-pip install db-mcp
-db-mcp --config config.json
-```
-
----
-
-## Troubleshooting
-
-### "Database not connected"
-
-* Check your database credentials
-* Verify the database server is running
-* Test connection with a database client first
-
-### "QueuePool limit exceeded"
-
-* Reduce `pool_size` in config
-* Check for long-running queries
-* Ensure connections are being properly released
-
-### "Only SELECT queries allowed"
-
-* Database is in read-only mode (by design)
-* Change `read_only: false` if you need write access
-* Create a separate non-read-only database config
-
-### Windows ODBC Driver Issues (SQL Server)
-
-* Install "ODBC Driver 17 for SQL Server" from Microsoft
-* Download: https://docs.microsoft.com/en-us/sql/connect/odbc/download-odbc-driver-for-sql-server
-
-### Unicode/Encoding Errors (Windows)
-
-* All output uses plain ASCII characters
-* No emojis or special Unicode symbols
-* Safe for all Windows console encodings
 
 ---
 
@@ -490,6 +491,45 @@ Adjust pool settings based on your workload:
 
 ---
 
+## Troubleshooting
+
+### "Database not connected"
+
+* Check your database credentials in config.json
+* Verify the database server is running
+* Test connection with a database client first
+
+### "QueuePool limit exceeded"
+
+* Reduce `pool_size` in config
+* Check for long-running queries
+* Ensure connections are being properly released
+
+### "Only SELECT queries allowed"
+
+* Database is in read-only mode (by design for safety)
+* Change `read_only: false` if you need write access
+* Create a separate non-read-only database config
+
+### Windows ODBC Driver Issues (SQL Server)
+
+* Install "ODBC Driver 17 for SQL Server" from Microsoft
+* Download: https://docs.microsoft.com/en-us/sql/connect/odbc/download-odbc-driver-for-sql-server
+
+### "config.json not found"
+
+* Use absolute paths in Claude Desktop config
+* Run `db-mcp --init` to generate example config
+* Make sure you're in the right directory
+
+### Command not found: db-mcp
+
+* Make sure you installed with pip: `pip install db-mcp`
+* Try: `python -m db_mcp.server --config config.json`
+* Check if Python Scripts directory is in PATH
+
+---
+
 ## Supported Databases
 
 | Database   | Driver                 | Connection String Format                             |
@@ -501,7 +541,52 @@ Adjust pool settings based on your workload:
 
 ---
 
-## Contributing
+## Development & Contributing
+
+### Local Development Setup
+
+If you want to contribute or modify the code:
+
+```bash
+# Clone the repository
+git clone https://github.com/fenil210/Database-MCP
+cd Database-MCP
+
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install in development mode
+pip install -e .
+
+# Install all database drivers
+pip install -e ".[all]"
+```
+
+### Project Structure
+
+```
+db-mcp/
+├── src/
+│   └── db_mcp/
+│       ├── __init__.py       # Package initialization
+│       ├── server.py          # Main MCP server
+│       ├── database.py        # Database connection manager
+│       ├── tools.py           # MCP tool definitions
+│       └── config.py          # Configuration handling
+├── requirements.txt           # Python dependencies
+├── setup.py                   # PyPI packaging
+└── README.md                  # This file
+```
+
+### Running Tests
+
+```bash
+# Test with SQLite (no setup required)
+db-mcp --init
+# Edit config.json to only include the my_sqlite_db entry
+db-mcp --config config.json
+```
 
 Contributions welcome! Feel free to:
 
@@ -522,8 +607,22 @@ MIT License - See LICENSE file for details
 
 For issues and questions:
 
-* GitHub Issues: https://github.com/yourusername/db-mcp/issues
+* GitHub Issues: https://github.com/fenil210/Database-MCP/issues
 * MCP Documentation: https://modelcontextprotocol.io/
+
+---
+
+## Changelog
+
+### Version 0.1.0
+
+* Initial release
+* Support for PostgreSQL, MySQL, SQLite, SQL Server
+* 5 core tools for database operations
+* Read-only mode by default
+* Connection pooling
+* Environment variable support
+* `--init` command for easy configuration
 
 ---
 
@@ -533,4 +632,6 @@ Built with the Model Context Protocol (MCP) by Anthropic. Uses SQLAlchemy for un
 
 ---
 
-**Connect any AI agent to any database with DB-MCP**
+**Connect any AI agent to any database with DB-MCP!**
+
+Install now: `pip install db-mcp`

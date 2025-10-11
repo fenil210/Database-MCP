@@ -11,7 +11,7 @@ long_description = readme_file.read_text(encoding="utf-8") if readme_file.exists
 
 setup(
     name="db-mcp",
-    version="0.1.0",
+    version="0.2.0",
     author="DB-MCP Contributors",
     author_email="fenilramoliya2103@gmail.com",
     description="Universal MCP server for connecting Claude to SQL databases",
@@ -21,7 +21,7 @@ setup(
     packages=find_packages(where="src"),
     package_dir={"": "src"},
     classifiers=[
-        "Development Status :: 3 - Alpha",
+        "Development Status :: 4 - Beta",
         "Intended Audience :: Developers",
         "Topic :: Database",
         "Topic :: Software Development :: Libraries :: Python Modules",
@@ -51,5 +51,11 @@ setup(
         "console_scripts": [
             "db-mcp=db_mcp.server:main",
         ],
+    },
+    keywords=["mcp", "database", "sql", "claude", "ai", "postgresql", "mysql", "sqlite", "sqlserver"],
+    project_urls={
+        "Bug Reports": "https://github.com/fenil210/Database-MCP/issues",
+        "Source": "https://github.com/fenil210/Database-MCP",
+        "Documentation": "https://github.com/fenil210/Database-MCP/blob/main/README.md",
     },
 )
