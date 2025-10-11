@@ -22,6 +22,22 @@ db-mcp --init
 db-mcp --config config.json
 ```
 
+### Using db-mcp library in python 
+
+```
+from db_mcp.config import Config
+from db_mcp.database import DatabaseManager
+
+config = Config("config.json")
+db = DatabaseManager(config.get_database("my_database"))
+
+result = db.execute_query("SELECT * FROM users")
+if result["success"]:
+    print(result["data"])
+
+db.close()
+```
+
 That's it! Now configure your AI agent to connect to the server (see below).
 
 ---
