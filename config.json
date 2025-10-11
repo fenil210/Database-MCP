@@ -1,0 +1,15 @@
+{
+  "databases": {
+    "atliq_tshirts": {
+      "type": "mysql",
+      "host": "localhost",
+      "port": 3306,
+      "database": "atliq_tshirts",
+      "username": "root",
+      "password": "root",
+      "read_only": false,
+      "pool_size": 5,
+      "max_overflow": 2
+    }
+  }
+}

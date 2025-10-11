@@ -1,0 +1,13 @@
+# Core dependencies
+mcp
+sqlalchemy
+python-dotenv
+
+# For PostgreSQL:
+psycopg2-binary>=2.9.0
+
+# For MySQL:
+mysql-connector-python>=8.0.0
+
+# For SQL Server (Windows):
+pyodbc>=4.0.0
