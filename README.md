@@ -1,16 +1,87 @@
+
 # DB-MCP: Universal Database MCP Server
 
-**Connect your AGENT to any SQL database** using the Model Context Protocol (MCP).
+**Connect AI agents to any SQL database** using the Model Context Protocol (MCP).
 
-DB-MCP is a Python-based MCP server that lets Claude query, analyze, and interact with your databases through natural language. Supports PostgreSQL, MySQL, SQL Server, and SQLite.
+DB-MCP is a Python-based MCP server that lets AI agents query, analyze, and interact with your databases through natural language. Supports PostgreSQL, MySQL, SQL Server, and SQLite.
+
+---
+
+## System Architecture
+
+```mermaid
+graph LR
+    A[AI Agent] -->|MCP Protocol| B[DB-MCP Server]
+    B -->|SQLAlchemy| C[PostgreSQL]
+    B -->|SQLAlchemy| D[MySQL]
+    B -->|SQLAlchemy| E[SQLite]
+    B -->|SQLAlchemy| F[SQL Server]
+  
+    G[config.json] -.->|Configuration| B
+    H[.env] -.->|Credentials| B
+  
+    style A fill:#4CAF50
+    style B fill:#2196F3
+    style C fill:#336791
+    style D fill:#4479A1
+    style E fill:#003B57
+    style F fill:#CC2927
+```
+
+**Components:**
+
+* **AI Agent** : Any MCP-compatible AI client (Claude Desktop, Cursor, etc.)
+* **DB-MCP Server** : Universal database adapter with security controls
+* **SQLAlchemy** : Database abstraction layer for multiple database types
+* **Configuration** : JSON config + environment variables for credentials
+
+---
+
+## Query Flow Diagram
+
+```mermaid
+sequenceDiagram
+    participant Agent as AI Agent
+    participant MCP as DB-MCP Server
+    participant Pool as Connection Pool
+    participant DB as Database
+  
+    Agent->>MCP: Natural Language Query
+    Note over MCP: Parse request & validate
+  
+    MCP->>MCP: Security Check<br/>(read-only mode?)
+  
+    MCP->>Pool: Request connection
+    Pool->>DB: Execute SQL
+    DB->>Pool: Return results
+    Pool->>MCP: Results (max 100 rows)
+  
+    MCP->>MCP: Format results as JSON
+    MCP->>Agent: Structured response
+  
+    Note over Agent: Agent processes and<br/>presents to user
+```
+
+**Flow Steps:**
+
+1. Agent sends natural language query via MCP protocol
+2. DB-MCP validates and converts to SQL
+3. Security checks applied (read-only enforcement)
+4. Connection pooling manages database access
+5. Results returned and formatted
+6. Agent presents results to user
+
+---
 
 ## Features
 
 * **Universal Connectivity** : One server for PostgreSQL, MySQL, SQL Server, and SQLite
 * **Secure by Default** : Read-only mode, query validation, connection pooling
-* **Easy Setup** : Simple JSON configuration, works with Claude Desktop
+* **Easy Setup** : Simple JSON configuration, works with any MCP-compatible agent
 * **5 Powerful Tools** : Query execution, schema inspection, explain plans, and more
 * **PyPI Ready** : Installable package for easy distribution
+
+---
 
 ## Quick Start
 
@@ -70,7 +141,7 @@ Copy `config.example.json` to `config.json` and edit with your database details:
 
 ```bash
 # Run the server
-python -m src.db_mcp.server --config config.json
+python src/db_mcp/server.py --config config.json
 ```
 
 You should see:
@@ -79,15 +150,17 @@ You should see:
 ==================================================
 DB-MCP Server Starting...
 ==================================================
-✓ Loaded 1 database(s): my_database
-✓ Connected to database 'my_database' (postgresql)
-✓ Server ready and listening for connections
+[OK] Loaded 1 database(s): my_database
+[OK] Connected to database 'my_database' (postgresql)
+[OK] Server ready and listening for connections
 ==================================================
 ```
 
-### 4. Connect Claude Desktop
+### 4. Connect Your AI Agent
 
-Edit Claude Desktop config file:
+#### For Claude Desktop
+
+Edit agent config file:
 
 **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
 **Mac:** `~/Library/Application Support/Claude/claude_desktop_config.json`
@@ -100,26 +173,31 @@ Add this configuration:
     "database": {
       "command": "python",
       "args": [
-        "-m",
-        "src.db_mcp.server",
+        "D:\\path\\to\\db-mcp\\src\\db_mcp\\server.py",
         "--config",
-        "C:/full/path/to/db-mcp/config.json"
+        "D:\\path\\to\\db-mcp\\config.json"
       ],
-      "cwd": "C:/full/path/to/db-mcp"
+      "cwd": "D:\\path\\to\\db-mcp"
     }
   }
 }
 ```
 
-**Important:** Use absolute paths!
+**Important:** Use absolute paths with proper escaping for your OS.
 
-### 5. Restart Claude Desktop
+#### For Other MCP-Compatible Agents
 
-Restart Claude Desktop to load the MCP server.
+Configure according to your agent's MCP server setup instructions. The server communicates via standard MCP protocol over stdio.
+
+### 5. Restart Your Agent
+
+Restart your AI agent completely to load the MCP server.
+
+---
 
 ## Usage Examples
 
-Once connected, you can ask Claude questions like:
+Once connected, you can ask your agent questions like:
 
 * "What tables are in my database?"
 * "Show me the schema for the users table"
@@ -128,7 +206,9 @@ Once connected, you can ask Claude questions like:
 * "Explain the query plan for selecting recent orders"
 * "Give me a sample of data from the customers table"
 
-Claude will automatically use the appropriate tools to query your database.
+Your agent will automatically use the appropriate tools to query your database.
+
+---
 
 ## Configuration Reference
 
@@ -184,9 +264,11 @@ You can reference environment variables in your config:
 }
 ```
 
+---
+
 ## Available Tools
 
-Claude has access to these 5 tools:
+Your AI agent has access to these 5 tools:
 
 ### 1. `list_databases`
 
@@ -220,6 +302,8 @@ Quick preview of table data.
 * Returns first 10 rows by default
 * Fast way to inspect table contents
 
+---
+
 ## Security Best Practices
 
 1. **Always use `read_only: true` for production databases**
@@ -227,7 +311,7 @@ Quick preview of table data.
 3. **Never commit passwords to version control**
 4. **Use environment variables for sensitive credentials**
 5. **Limit connection pool size to prevent overwhelming database**
-6. **Review Claude's queries before allowing write access**
+6. **Review agent queries before allowing write access**
 
 ### Creating Read-Only Database Users
 
@@ -246,6 +330,21 @@ GRANT SELECT ON ALL TABLES IN SCHEMA public TO readonly_user;
 CREATE USER 'readonly_user'@'localhost' IDENTIFIED BY 'password';
 GRANT SELECT ON mydb.* TO 'readonly_user'@'localhost';
 ```
+
+---
+
+## Enabling Write Access
+
+To allow INSERT, UPDATE, DELETE operations:
+
+1. Change `"read_only": false` in config.json
+2. Ensure database user has write permissions
+3. Restart your agent
+4. **BACKUP YOUR DATABASE FIRST**
+
+See `WRITE_ACCESS_GUIDE.md` for detailed instructions and safety tips.
+
+---
 
 ## Development
 
@@ -271,8 +370,10 @@ db-mcp/
 ```bash
 # Test with SQLite (no setup required)
 echo '{"databases": {"test": {"type": "sqlite", "path": ":memory:", "read_only": false}}}' > test_config.json
-python -m src.db_mcp.server --config test_config.json
+python src/db_mcp/server.py --config test_config.json
 ```
+
+---
 
 ## Publishing to PyPI
 
@@ -293,6 +394,8 @@ Then users can install with:
 pip install db-mcp
 db-mcp --config config.json
 ```
+
+---
 
 ## Troubleshooting
 
@@ -319,6 +422,85 @@ db-mcp --config config.json
 * Install "ODBC Driver 17 for SQL Server" from Microsoft
 * Download: https://docs.microsoft.com/en-us/sql/connect/odbc/download-odbc-driver-for-sql-server
 
+### Unicode/Encoding Errors (Windows)
+
+* All output uses plain ASCII characters
+* No emojis or special Unicode symbols
+* Safe for all Windows console encodings
+
+---
+
+## Multi-Database Support
+
+DB-MCP can connect to multiple databases simultaneously:
+
+```json
+{
+  "databases": {
+    "prod_postgres": {
+      "type": "postgresql",
+      "host": "prod.server.com",
+      "database": "production",
+      "read_only": true
+    },
+    "staging_mysql": {
+      "type": "mysql",
+      "host": "staging.server.com",
+      "database": "staging",
+      "read_only": false
+    },
+    "local_sqlite": {
+      "type": "sqlite",
+      "path": "./local.db",
+      "read_only": false
+    }
+  }
+}
+```
+
+Your agent can then specify which database to query:
+
+* "Query the prod_postgres database"
+* "Show tables in staging_mysql"
+* "Add data to local_sqlite"
+
+---
+
+## Performance Tuning
+
+### Connection Pooling
+
+Adjust pool settings based on your workload:
+
+```json
+{
+  "pool_size": 10,        // Max persistent connections
+  "max_overflow": 5,      // Additional connections during spikes
+  "pool_timeout": 30,     // Wait time for available connection
+  "pool_recycle": 3600    // Recycle connections after 1 hour
+}
+```
+
+### Query Optimization
+
+1. Use `explain_query` tool to analyze query performance
+2. Add indexes on frequently queried columns
+3. Limit result sets (automatic 100-row limit)
+4. Use connection pooling (enabled by default)
+
+---
+
+## Supported Databases
+
+| Database   | Driver                 | Connection String Format                             |
+| ---------- | ---------------------- | ---------------------------------------------------- |
+| PostgreSQL | psycopg2               | `postgresql://user:pass@host:port/db`              |
+| MySQL      | mysql-connector-python | `mysql+mysqlconnector://user:pass@host:port/db`    |
+| SQLite     | built-in               | `sqlite:///path/to/file.db`                        |
+| SQL Server | pyodbc                 | `mssql+pyodbc://user:pass@host:port/db?driver=...` |
+
+---
+
 ## Contributing
 
 Contributions welcome! Feel free to:
@@ -328,9 +510,13 @@ Contributions welcome! Feel free to:
 * Add more tools
 * Enhance documentation
 
+---
+
 ## License
 
 MIT License - See LICENSE file for details
+
+---
 
 ## Support
 
@@ -341,4 +527,10 @@ For issues and questions:
 
 ---
 
-**Built with ❤️ using the MCP**
+## Acknowledgments
+
+Built with the Model Context Protocol (MCP) by Anthropic. Uses SQLAlchemy for universal database connectivity.
+
+---
+
+**Connect any AI agent to any database with DB-MCP**
