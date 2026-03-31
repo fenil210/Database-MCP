@@ -279,6 +279,8 @@ Your agent will automatically use the appropriate tools to query your database.
       "username": "user",         // Required for most databases
       "password": "pass",         // Required for most databases
       "read_only": true,          // Optional: default true (recommended)
+      "driver": "ODBC Driver 17 for SQL Server",
+                                  // Optional: mssql only, default "ODBC Driver 17 for SQL Server"
       "pool_size": 5,             // Optional: connection pool size (default 5)
       "max_overflow": 2,          // Optional: max extra connections (default 2)
       "pool_timeout": 30          // Optional: connection timeout (default 30s)

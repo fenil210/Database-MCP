@@ -190,6 +190,25 @@ Completely quit and restart Claude Desktop to load the MCP server.
 }
 ```
 
+### MS-SQL
+
+```json
+{
+  "databases": {
+    "my_mssql": {
+      "type": "mssql",
+      "host": "localhost",
+      "port": 1433,
+      "database": "mydb",
+      "username": "root",
+      "password": "password",
+      "driver": "ODBC Driver 18 for SQL Server",
+      "read_only": true
+    }
+  }
+}
+```
+
 ### Multiple Databases
 
 ```json

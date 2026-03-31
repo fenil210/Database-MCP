@@ -29,6 +29,7 @@ class DatabaseConfig:
         self.pool_size = config.get("pool_size", 5)
         self.max_overflow = config.get("max_overflow", 2)
         self.pool_timeout = config.get("pool_timeout", 30)
+        self.driver = config.get("driver", "ODBC Driver 17 for SQL Server")  # For SQL Server
         
         # Validate configuration
         self._validate()
@@ -83,8 +84,8 @@ class DatabaseConfig:
             return f"mysql+mysqlconnector://{auth}{self.host}{port_str}/{self.database}"
         elif self.type == "mssql":
             # For SQL Server, we need to specify the driver
-            driver = "ODBC+Driver+17+for+SQL+Server"
-            return f"mssql+pyodbc://{auth}{self.host}{port_str}/{self.database}?driver={driver}"
+            driver = self.driver.replace(" ", "+")  # Encode spaces for URL
+            return f"mssql+pyodbc://{auth}{self.host}{port_str}/{self.database}?driver={driver}&encrypt=no"
         
         raise ValueError(f"Unknown database type: {self.type}")
 
