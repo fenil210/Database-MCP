@@ -190,6 +190,16 @@ def generate_example_config():
                 "type": "sqlite",
                 "path": "./database.db",
                 "read_only": False
+            },
+            "my_mssql_db": {
+                "type": "mssql",
+                "host": "localhost",
+                "port": 1433,
+                "database": "mydb",
+                "username": "root",
+                "password": "password",
+                "driver": "ODBC Driver 18 for SQL Server",
+                "read_only": True
             }
         }
     }
@@ -207,10 +217,11 @@ def generate_example_config():
     print("\n" + "="*60)
     print("SUCCESS: config.json created!")
     print("="*60)
-    print("\nGenerated example configuration file with 3 databases:")
+    print("\nGenerated example configuration file with 4 databases:")
     print("  - my_postgres_db (PostgreSQL)")
     print("  - my_mysql_db (MySQL)")
     print("  - my_sqlite_db (SQLite)")
+    print("  - my_mssql_db (SQL Server)")
     print("\nNext steps:")
     print("1. Edit config.json with your actual database details")
     print("2. Remove database entries you don't need")
